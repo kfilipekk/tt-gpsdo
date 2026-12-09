@@ -24,23 +24,18 @@ The hardened tile, 347 x 161 µm. There is also a
 The GDS, LEF and gate-level netlist are in [gds/](gds), from the
 [gds run](https://github.com/kfilipekk/tt-gpsdo/actions/runs/43340956231) on commit 0ff115e.
 
-## Why a GPSDO?
+## Why a GPSDO
 
-High-precision timing faces a fundamental physics trade-off:
+A local crystal oscillator (OCXO or VCTCXO) has low short-term phase noise over
+milliseconds to seconds, but drifts with temperature and aging over hours and
+days. A GPS 1 PPS pulse is steered by atomic clocks so it has no long-term
+drift, but individual edges carry 10 to 30 ns of short-term jitter from the
+atmosphere and receiver clock quantisation. Locking the two together keeps the
+crystal's short-term cleanliness and GPS's long-term accuracy, giving a 10 MHz
+reference usable for lab counters, SDR local oscillators, or Stratum-1 / PTP
+timekeeping without a rubidium standard.
 
-* **Crystal oscillators (OCXO / TCXO)** have **superb short-term stability and ultra-low phase noise** over milliseconds to seconds, but they suffer from **thermal drift and physical aging** over hours, days, and months.
-* **GPS satellite signals** are steered by onboard cesium/rubidium atomic clocks and have **zero long-term drift**, but individual pulses suffer from **short-term jitter** (10–30 ns from atmospheric variations and receiver clock quantization).
-
-A **GPS Disciplined Oscillator (GPSDO)** locks the two together to get the best of both worlds:
-1. **Short term ($\tau < 10\text{ s}$)**: The clean, jitter-free phase noise of the local crystal oscillator.
-2. **Long term ($\tau > 100\text{ s}$)**: The drift-free atomic precision of GPS, achieving parts-per-billion (ppb) to parts-per-trillion (ppt) frequency accuracy over hours and years.
-
-### Practical Applications
-* **Bench Reference Clock**: Master 10 MHz frequency standard for lab equipment (frequency counters, spectrum analyzers, oscilloscopes, signal generators) without needing an expensive rubidium or cesium beam standard.
-* **Software-Defined Radio (SDR) & RF**: Stable local oscillator for microwave transverters (10 GHz+), satellite ground stations, and narrowband digital amateur radio modes (FT8, WSPR) where even a 1 Hz drift drops decode packets.
-* **Network Timekeeping**: Accurate timebase for Stratum-1 NTP and IEEE 1588 PTP servers in telecommunications and data centers.
-
-It is the ASIC version of [fpga_gps_clock](https://github.com/kfilipekk/fpga_gps_clock),
+This is the ASIC version of [fpga_gps_clock](https://github.com/kfilipekk/fpga_gps_clock),
 a GPSDO with a carry chain TDC on a Tang Nano 9K. That board held an OCXO to
 0.05 ppb at 4096 s against GPS, measured in loop. Here the FPGA carry chain
 becomes a chain of `dlyd` cells, calibrated against the clock every second so
